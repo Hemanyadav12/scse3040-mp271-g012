@@ -81,3 +81,46 @@ delete `mlflow.db` and `mlartifacts/` first.
 ├── pytest.ini                      # Pytest path configuration
 └── requirements.txt                # Runtime Python dependencies
 ```
+
+## Monitoring and results
+
+### Drift (PSI, train vs later)
+
+| Feature | PSI |
+|---|---|
+| drivers_nearby | 0.0302 |
+| distance_to_driver_km | 0.0287 |
+| hour | 0.0331 |
+| rain_mm | 0.0267 |
+| surge | 0.0797 |
+| road_closures | 3.6312 |
+
+Most drifted feature: **road_closures**. A PSI above 0.25 means a major shift.
+
+### Error by zone (v1 on later.csv)
+
+| Zone | MAE (minutes) |
+|---|---|
+| Airport | 8.2513 |
+| Old City | 1.3523 |
+| Tech Park | 1.5844 |
+
+Worst-served zone: **Airport**.
+
+### v1 vs v2
+
+| Model | MAE on check block |
+|---|---|
+| v1 | 3.0614 |
+| v2 | 1.951 |
+
+Decision: **promote**. v2's MAE is about 36% lower than v1's, which beats the required 5% improvement. v2 is now the `@champion`.
+
+### Running on Kubernetes
+
+```
+kubectl apply -f k8s/deployment.yaml
+kubectl apply -f k8s/service.yaml
+kubectl get pods
+kubectl get svc mp271-svc
+```
